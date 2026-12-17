@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#171a21">
+<meta name="theme-color" content="#0B1120">
 <title>실시간 통역</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -15,101 +15,156 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="실시간 통역">
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;height:100%;background:#0f1115;color:#eef1f6;
-  font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
-  overscroll-behavior:none;font-size:16px}
-#app{position:fixed;inset:0;display:flex;flex-direction:column;transition:transform .28s ease}
-#app.flipped{transform:rotate(180deg)}
-#app.flipped select,#app.flipped .chip{font-size:inherit}
-
-header{background:#171a21;border-bottom:1px solid #262b36;
-  padding:calc(8px + env(safe-area-inset-top)) 10px 8px}
-.row1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.brand{font-weight:800;font-size:16.5px;letter-spacing:-.3px}
-#status{font-size:11.5px;font-weight:700;color:#9aa3b2;background:#20242e;
-  border:1px solid #262b36;border-radius:999px;padding:3px 10px;white-space:nowrap}
-#status.on{color:#0f1115;background:#ff8a3d;border-color:#ff8a3d}
-#status.busy{color:#0f1115;background:#5ac8fa;border-color:#5ac8fa}
-.row2{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
-.row2::-webkit-scrollbar{display:none}
-select{background:#20242e;color:#eef1f6;border:1px solid #2c3240;border-radius:10px;
-  padding:8px 8px;font-size:13.5px;font-weight:800;max-width:48vw;font-family:inherit}
-.chip{flex:0 0 auto;background:#20242e;color:#9aa3b2;border:1px solid #2c3240;border-radius:999px;
-  padding:8px 11px;font-size:12.5px;font-weight:800;font-family:inherit;white-space:nowrap}
-.chip.on{background:#ff8a3d;border-color:#ff8a3d;color:#111318}
-
-main.log{flex:1 1 auto;overflow-y:auto;padding:12px 12px 6px;display:flex;flex-direction:column;
-  gap:10px;-webkit-overflow-scrolling:touch}
-.hint{color:#8b94a3;font-size:13px;line-height:1.75;background:#161a22;
-  border:1px dashed #2a3040;border-radius:14px;padding:12px 13px}
-.hint b{color:#d5dbe6}
-.hint .k{color:#ffb37a}
-
-.msg{max-width:89%;border-radius:16px;padding:10px 12px;background:#1c212b;border:1px solid #262b36}
-.msg.me{align-self:flex-end;background:#241a12;border-color:#4a3320}
-.msg.them{align-self:flex-start;background:#111a26;border-color:#1f3350}
-.msg .who{display:flex;justify-content:space-between;align-items:center;gap:10px;
-  font-size:11px;color:#9aa3b2;font-weight:700;margin-bottom:5px}
-.msg .prov{font-size:10.5px;opacity:.75;font-weight:600;white-space:nowrap}
-.msg .orig{font-size:14.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word;color:#c8d0dd}
-.msg .trans{margin-top:7px;padding-top:7px;border-top:1px dashed #2c3240;
-  font-size:17.5px;font-weight:800;line-height:1.42;white-space:pre-wrap;word-break:break-word}
-.msg.me .trans{color:#ffb37a}
-.msg.them .trans{color:#8fc4ff}
-.msg.err .trans{color:#ff7b7b;font-weight:700;font-size:13.5px}
-.msg.live .orig{color:#9aa3b2;font-style:italic}
-.msg .tools{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
-.msg .tools button{background:#ffffff10;border:1px solid #ffffff18;color:#c9d1de;
-  border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:700;font-family:inherit}
-.msg .tools button:active{background:#ffffff25}
-
-.composer{display:flex;gap:6px;padding:6px 10px;background:#141821;border-top:1px solid #1e232e}
-.composer select{padding:9px 6px;font-size:12.5px;max-width:32vw}
-.composer input{flex:1 1 auto;min-width:0;background:#1b2029;border:1px solid #2c3240;
-  border-radius:10px;color:#eef1f6;padding:10px 11px;font-size:14px;font-family:inherit}
-.composer input::placeholder{color:#6b7484}
-#sendBtn{background:#2b3240;color:#eef1f6;border:1px solid #3a4356;border-radius:10px;
-  padding:0 14px;font-weight:900;font-size:14px;font-family:inherit;flex:0 0 auto}
-
-footer{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#171a21;
-  border-top:1px solid #262b36;padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
-.mic{border:0;border-radius:18px;padding:12px 8px;display:flex;flex-direction:column;
-  align-items:center;gap:2px;color:#0d0f13;font-family:inherit;transition:transform .08s}
-.mic:active{transform:scale(.975)}
-.mic.me{background:linear-gradient(180deg,#ffab68,#ff7d21)}
-.mic.them{background:linear-gradient(180deg,#79bfff,#2f8bff)}
-.mic .ttl{font-size:16px;font-weight:900;letter-spacing:-.4px}
-.mic .sub{font-size:11.5px;font-weight:800;opacity:.8}
-.mic .act{font-size:10.5px;font-weight:800;opacity:.62;margin-top:1px}
-.mic.active{animation:pulse 1.15s infinite}
-.mic.active .act{opacity:1}
-@keyframes pulse{
- 0%{box-shadow:0 0 0 0 rgba(255,255,255,.45)}
- 70%{box-shadow:0 0 0 13px rgba(255,255,255,0)}
- 100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}
+:root{
+  --bg:#0B1120; --bg2:#111827; --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.06);
+  --txt:#E5E7EB; --muted:#94A3B8; --dim:#64748B;
+  --me:#F59E0B; --me-t:#FCD34D; --them:#38BDF8; --them-t:#93C5FD;
 }
-#toast{position:fixed;left:50%;bottom:148px;transform:translateX(-50%);max-width:88%;
-  background:#2c3444;color:#eef1f6;padding:10px 15px;border-radius:12px;font-size:13px;
-  line-height:1.45;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;text-align:center;
-  white-space:pre-line;box-shadow:0 6px 22px #0008}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;overscroll-behavior:none;font-size:16px}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;transition:transform .28s ease;
+  background:radial-gradient(120% 55% at 50% 0%,#131c2e 0%,var(--bg) 62%)}
+#app.flipped{transform:rotate(180deg)}
+
+/* ---------- 상단: 2단 컴팩트 헤더 ---------- */
+header{background:rgba(11,17,32,.84);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line2);
+  padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;flex-direction:column;gap:9px}
+.row1{display:flex;align-items:center;gap:8px;min-height:32px}
+.brand{display:flex;align-items:center;gap:7px;font-weight:800;font-size:16.5px;letter-spacing:-.02em;
+  color:#F8FAFC;white-space:nowrap}
+.brand svg{width:20px;height:20px;flex:0 0 auto}
+#status{font-size:11.5px;font-weight:700;letter-spacing:-.01em;color:var(--muted);
+  background:rgba(148,163,184,.10);border:1px solid rgba(148,163,184,.16);border-radius:999px;
+  padding:3px 9px;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+#status.on{color:#FBBF24;background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.36)}
+#status.busy{color:#7DD3FC;background:rgba(56,189,248,.12);border-color:rgba(56,189,248,.30)}
+.row1-actions{margin-left:auto;display:flex;gap:6px}
+.iconbtn{width:34px;height:34px;display:grid;place-items:center;padding:0;border-radius:10px;
+  background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--muted);font:inherit}
+.iconbtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round}
+.iconbtn:active{background:rgba(255,255,255,.12);color:#E5E7EB}
+
+.row2{display:flex;align-items:center;gap:6px;min-width:0}
+select{-webkit-appearance:none;appearance:none;min-width:0;font-family:inherit;outline:none;
+  background-color:#111827;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 8px center;background-size:12px 12px;
+  color:var(--txt);border:1px solid var(--line);border-radius:10px;
+  padding:7px 24px 7px 10px;font-size:13px;font-weight:700;letter-spacing:-.01em}
+#langSel{flex:0 1 auto;max-width:44%}
+.toggles{margin-left:auto;display:flex;gap:5px;flex:0 0 auto}
+.chip{flex:0 0 auto;background:rgba(255,255,255,.04);color:var(--muted);border:1px solid var(--line);
+  border-radius:999px;padding:7px 9px;font-size:12px;font-weight:700;letter-spacing:-.02em;
+  font-family:inherit;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.chip.on{background:rgba(245,158,11,.18);border-color:rgba(245,158,11,.46);color:#FCD34D}
+
+/* ---------- 대화 영역 ---------- */
+main.log{flex:1 1 auto;overflow-y:auto;padding:14px 14px 8px;display:flex;flex-direction:column;
+  gap:10px;-webkit-overflow-scrolling:touch}
+.hint{color:var(--muted);font-size:13px;line-height:1.72;background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:13px 15px}
+.hint b{color:#E2E8F0;font-weight:700}
+.hint .k{color:#FBBF24;font-weight:700}
+
+.msg{max-width:88%;border-radius:16px;padding:11px 14px 12px;background:var(--bg2);
+  border:1px solid var(--line)}
+.msg.me{align-self:flex-end;
+  background:linear-gradient(180deg,rgba(245,158,11,.11),rgba(245,158,11,.05));
+  border-color:rgba(245,158,11,.24)}
+.msg.them{align-self:flex-start;
+  background:linear-gradient(180deg,rgba(56,189,248,.10),rgba(56,189,248,.04));
+  border-color:rgba(56,189,248,.22)}
+.msg .who{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  font-size:11px;color:var(--muted);font-weight:600;margin-bottom:6px;letter-spacing:.01em}
+.msg .prov{font-size:10.5px;opacity:.7;font-weight:600;white-space:nowrap}
+.msg .orig{font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word;color:#CBD5E1}
+.msg .trans{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.07);
+  font-size:17.5px;font-weight:700;line-height:1.45;letter-spacing:-.01em;white-space:pre-wrap;word-break:break-word}
+.msg.me .trans{color:var(--me-t)}
+.msg.them .trans{color:var(--them-t)}
+.msg.err .trans{color:#FCA5A5;font-weight:600;font-size:13.5px}
+.msg.live .orig{color:var(--muted);font-style:italic}
+.msg .tools{margin-top:9px;display:flex;gap:6px;flex-wrap:wrap}
+.msg .tools button{background:transparent;border:1px solid rgba(255,255,255,.10);color:var(--muted);
+  border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:600;font-family:inherit}
+.msg .tools button:active{background:rgba(255,255,255,.08);color:#E5E7EB}
+
+/* ---------- 직접 입력 ---------- */
+.composer{display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--bg);
+  border-top:1px solid var(--line2)}
+.composer select{flex:0 0 auto;padding:7px 22px 7px 9px;font-size:12.5px;
+  background-position:right 7px center}
+.composer input{flex:1 1 auto;min-width:0;background:var(--bg2);border:1px solid var(--line);
+  border-radius:10px;color:var(--txt);padding:9px 12px;font-size:14px;font-family:inherit;outline:none}
+.composer input::placeholder{color:var(--dim)}
+.composer input:focus{border-color:rgba(148,163,184,.35)}
+#sendBtn{flex:0 0 auto;height:40px;background:rgba(148,163,184,.14);color:#E2E8F0;
+  border:1px solid rgba(148,163,184,.22);border-radius:10px;padding:0 13px;
+  font-weight:700;font-size:13.5px;font-family:inherit}
+#sendBtn:active{background:rgba(148,163,184,.24)}
+
+/* ---------- 마이크 (투톤 카드) ---------- */
+footer{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--bg);
+  border-top:1px solid var(--line2);padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+.mic{--g:245,158,11;position:relative;border:1px solid rgba(var(--g),.30);border-radius:16px;
+  padding:12px 8px 11px;display:flex;flex-direction:column;align-items:center;gap:3px;
+  color:#F8FAFC;font-family:inherit;
+  background:linear-gradient(180deg,rgba(var(--g),.18),rgba(var(--g),.06));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  transition:transform .08s,background .15s,border-color .15s}
+.mic.them{--g:56,189,248}
+.mic:active{transform:scale(.98)}
+.mic .ttl{display:flex;align-items:center;gap:6px;font-size:15.5px;font-weight:800;letter-spacing:-.03em}
+.mic .ttl svg{width:17px;height:17px;flex:0 0 auto;fill:none;stroke:rgb(var(--g));
+  stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mic .sub{font-size:11.5px;font-weight:600;color:#CBD5E1;opacity:.72;letter-spacing:-.01em}
+.mic .act{font-size:10.5px;font-weight:700;color:rgb(var(--g));opacity:.95;margin-top:1px;letter-spacing:.01em}
+.mic.active{border-color:rgba(var(--g),.65);
+  background:linear-gradient(180deg,rgba(var(--g),.38),rgba(var(--g),.16));
+  animation:pulse 1.2s infinite}
+.mic.active .act{opacity:1}
+.mic.active .sub{opacity:.88}
+@keyframes pulse{
+ 0%{box-shadow:0 0 0 0 rgba(var(--g),.42)}
+ 70%{box-shadow:0 0 0 12px rgba(var(--g),0)}
+ 100%{box-shadow:0 0 0 0 rgba(var(--g),0)}
+}
+#toast{position:fixed;left:50%;bottom:152px;transform:translateX(-50%);max-width:88%;
+  background:#1E293B;color:#E2E8F0;border:1px solid rgba(255,255,255,.10);padding:10px 15px;
+  border-radius:12px;font-size:13px;line-height:1.5;opacity:0;pointer-events:none;transition:opacity .2s;
+  z-index:60;text-align:center;white-space:pre-line;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #toast.show{opacity:1}
-</style>
+</style>'
 </head>
 <body>
 <div id="app">
   <header>
     <div class="row1">
-      <div class="brand">🎙️ 실시간 통역</div>
+      <div class="brand">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6" fill="none" stroke="#F59E0B" stroke-width="1.7"/><circle cx="15" cy="12" r="6" fill="none" stroke="#38BDF8" stroke-width="1.7"/></svg>
+        <span>실시간 통역</span>
+      </div>
       <div id="status">대기 중</div>
+      <div class="row1-actions">
+        <button id="checkBtn" class="iconbtn" type="button" title="점검" aria-label="점검">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3.5l2.5-6 5 12 2.5-6H21"/></svg>
+        </button>
+        <button id="clearBtn" class="iconbtn" type="button" title="지우기" aria-label="지우기">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V5.2A1.7 1.7 0 0 1 11.2 3.5h1.6a1.7 1.7 0 0 1 1.7 1.7V7M6.5 7l.9 11.4a2 2 0 0 0 2 1.6h5.2a2 2 0 0 0 2-1.6L17.5 7M10 11v5.5M14 11v5.5"/></svg>
+        </button>
+      </div>
     </div>
     <div class="row2">
-      <select id="langSel" title="상대방 언어"></select>
-      <button id="autoSpeakBtn" class="chip on">🔊 자동 읽기</button>
-      <button id="contBtn" class="chip">🔁 연속 대화</button>
-      <button id="flipBtn" class="chip">🔄 마주보기</button>
-      <button id="checkBtn" class="chip">🔍 점검</button>
-      <button id="clearBtn" class="chip">🗑 지우기</button>
+      <select id="langSel" title="상대방 언어" aria-label="상대방 언어"></select>
+      <div class="toggles">
+        <button id="autoSpeakBtn" class="chip on" type="button">자동 읽기</button>
+        <button id="contBtn" class="chip" type="button">연속 대화</button>
+        <button id="flipBtn" class="chip" type="button">마주보기</button>
+      </div>
     </div>
   </header>
 
@@ -132,13 +187,13 @@ footer{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#171a21;
   </div>
 
   <footer>
-    <button id="meBtn" class="mic me">
-      <span class="ttl">🎤 내 말 통역</span>
+    <button id="meBtn" class="mic me" type="button">
+      <span class="ttl"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>내 말 통역</span>
       <span class="sub">한국어 → 상대어</span>
       <span class="act">눌러서 시작</span>
     </button>
-    <button id="themBtn" class="mic them">
-      <span class="ttl">🎤 상대 말 통역</span>
+    <button id="themBtn" class="mic them" type="button">
+      <span class="ttl"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>상대 말 통역</span>
       <span class="sub" id="themSub">영어 → 한국어</span>
       <span class="act">눌러서 시작</span>
     </button>
@@ -272,8 +327,8 @@ footer{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#171a21;
     var orig = el('div', 'orig', origText);
     var trans = el('div', 'trans', '…');
     var tools = el('div', 'tools');
-    var playBtn = el('button', 'play', '🔊 다시 듣기');
-    var copyBtn = el('button', 'copy', '📋 복사');
+    var playBtn = el('button', 'play', '다시 듣기');
+    var copyBtn = el('button', 'copy', '복사');
     tools.appendChild(playBtn);
     tools.appendChild(copyBtn);
 
@@ -484,7 +539,7 @@ footer{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#171a21;
     var from = side === 'me' ? 'ko' : apiCode(state.target);
     var to = side === 'me' ? apiCode(state.target) : 'ko';
     var started = Date.now();
-    if (state.side === null) { setStatus('⏳ 번역 중', 'busy'); }
+    if (state.side === null) { setStatus('번역 중', 'busy'); }
 
     translateText(text, from, to).then(function (data) {
       item.translated = data.text;
@@ -590,13 +645,13 @@ footer{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#171a21;
     u.onend = finish;
     u.onerror = function (ev) {
       if (ev && ev.error === 'not-allowed') {
-        toast('소리 재생이 막혔어요. 화면을 한 번 누른 뒤 🔊 를 눌러 주세요.');
+        toast('소리 재생이 막혔어요. 화면을 한 번 누른 뒤 [다시 듣기]를 눌러 주세요.');
       }
       finish();
     };
 
     state.speaking = true;
-    setStatus('🔊 읽는 중', 'busy');
+    setStatus('읽는 중', 'busy');
     try {
       window.speechSynthesis.speak(u);
     } catch (e) {
@@ -635,7 +690,7 @@ footer{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#171a21;
     rec.onstart = function () {
       if (state.rec !== rec) { return; }
       setListeningUI(side);
-      setStatus((side === 'me' ? '🎤 듣는 중 · 한국어' : '🎤 듣는 중 · ' + langLabel(state.target)), 'on');
+      setStatus((side === 'me' ? '듣는 중 · 한국어' : '듣는 중 · ' + langLabel(state.target)), 'on');
     };
 
     rec.onresult = function (ev) {
@@ -716,7 +771,7 @@ footer{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#171a21;
     clearTimeout(state.maxTimer);
     state.maxTimer = setTimeout(function () {
       if (state.rec === rec) {
-        setStatus('⏳ 마무리 중', 'busy');
+        setStatus('마무리 중', 'busy');
         try { rec.stop(); } catch (e) {}
       }
     }, 30000);
@@ -745,7 +800,7 @@ footer{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#171a21;
   function stopListen() {
     if (!state.rec) { return; }
     var r = state.rec;
-    setStatus('⏳ 마무리 중', 'busy');
+    setStatus('마무리 중', 'busy');
     try { r.stop(); } catch (e) {}
     /* final 결과가 늦게 오는 경우를 조금 기다렸다가 강제 종료 */
     setTimeout(function () {
@@ -904,7 +959,7 @@ footer{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#171a21;
     var app = $('app');
     app.classList.toggle('flipped');
     flipBtn.classList.toggle('on', app.classList.contains('flipped'));
-    flipBtn.textContent = app.classList.contains('flipped') ? '🔄 내 쪽 보기' : '🔄 마주보기';
+    flipBtn.textContent = app.classList.contains('flipped') ? '내 쪽 보기' : '마주보기';
   });
   clearBtn.addEventListener('click', clearLog);
   checkBtn.addEventListener('click', runCheck);

@@ -1,5 +1,5 @@
 /* 실시간 통역 PWA 서비스 워커: 앱 껍데기만 캐시하고 번역 API 는 그대로 통과시킨다 */
-var CACHE = 'live-translator-v2';
+var CACHE = 'live-translator-v3';
 var SHELL = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
