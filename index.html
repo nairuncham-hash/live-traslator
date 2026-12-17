@@ -523,7 +523,7 @@ footer{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#171a21;
     clearTimeout(state.contTimer);
     state.contTimer = setTimeout(function () {
       if (!state.rec) { startListen(next); }
-    }, 500);
+    }, 900);
   }
 
   /* ------------------------------------------------ 소리로 읽기 */
@@ -690,8 +690,7 @@ footer{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#171a21;
       } else {
         setStatus('대기 중', '');
         if (state.continuous) {
-          setContinuous(false);
-          toast('조용해서 멈췄어요. 마이크를 눌러 다시 시작하세요.');
+          toast('조용해서 잠깐 멈췄어요. 계속하려면 마이크를 눌러 주세요.');
         }
       }
     };
@@ -792,7 +791,9 @@ footer{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#171a21;
     contBtn.classList.toggle('on', state.continuous);
     saveSettings();
     if (state.continuous) {
-      toast('연속 대화: 번역을 읽은 뒤 자동으로 상대 쪽 마이크가 켜집니다.');
+      toast(!state.rec
+        ? '연속 대화 ON! 이제 [내 말] 또는 [상대 말]을 눌러 시작하세요.'
+        : '연속 대화: 번역을 읽은 뒤 자동으로 상대 쪽 마이크가 켜집니다.');
     }
   }
 
